@@ -74,7 +74,7 @@ body {
 /* ===== NAVBAR SUPERIOR ===== */
 .navbar-superior {
     height: 56px;
-    background-color: #1f2937;
+    background: linear-gradient(135deg, #27002b, #72018c);
     color: #ffffff;
     display: flex;
     align-items: center;
