@@ -16,25 +16,13 @@
 
         <span class="navbar-titulo">Sistema Escolar</span>
 
-        <!-- Bloque de usuario a la derecha -->
-        <div class="usuario-navbar" onclick="toggleDropdownUsuario()">
-            <span id="navUsuario">Usuario</span>
-            <span class="flecha">▾</span>
-
-            <div id="dropdownUsuario" class="dropdown oculto">
-                <a href="#" id="btnSalir" onclick="cerrarSesion()">Salir del sistema</a>
-            </div>
-        </div>
+        <!-- Botón de cerrar sesión a la derecha -->
+        <button id="btnSalir" class="btn-cerrar-sesion" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
 
     <!-- ------------------- SIDEBAR -------------------- -->
     <nav id="sidebar" class="sidebar">
         <a href="#" onclick="mostrarSeccion('inicio')">Inicio</a>
-
-        <a href="#" onclick="toggleSubmenuUsuarios()">Usuarios</a>
-        <div id="submenuUsuarios" class="submenu oculto">
-            <a href="#" onclick="mostrarSeccion('captura')">Captura</a>
-        </div>
 
         <a href="#" onclick="mostrarSeccion('alumnos')">Alumnos</a>
     </nav>
@@ -46,34 +34,6 @@
         <section id="seccionInicio" class="seccion">
             <h2>Bienvenido al sistema</h2>
             <p>Usa el menú lateral para capturar usuarios o alumnos.</p>
-        </section>
-
-        <!-- Sección Usuarios > Captura -->
-        <section id="seccionCaptura" class="seccion oculto">
-            <h2>Captura de usuario</h2>
-            <form id="formCaptura" onsubmit="return registrarUsuario(event)">
-
-                <div class="mb-3">
-                    <label class="form-label">Nombre de usuario</label>
-                    <input type="text" class="form-control" id="capturaNombre" required>
-                    <p class="error" id="errorCapturaNombre"></p>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Correo electrónico</label>
-                    <input type="email" class="form-control" id="capturaCorreo" required>
-                    <p class="error" id="errorCapturaCorreo"></p>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="capturaPassword" required>
-                    <p class="error" id="errorCapturaPassword"></p>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Guardar usuario</button>
-                <p class="mensaje-exito" id="mensajeCaptura"></p>
-            </form>
         </section>
 
         <!-- Sección Alumnos -->
