@@ -176,7 +176,7 @@ body {
     display: flex;
 }
 
-.modal {
+.cuadro-modal {
     background: #ffffff;
     padding: 30px;
     border-radius: 8px;
@@ -195,4 +195,82 @@ body {
 .estado {
     margin-bottom: 20px;
     font-size: 16px;
+}
+
+/* ===== NOTIF (toast propio, sin conflicto con Bootstrap) ===== */
+.notif-container {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.notif {
+    background: #198754;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 220px;
+    opacity: 0;
+    transform: translateX(120px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.notif.notif-error {
+    background: #dc3545;
+}
+
+.notif.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ===== DROPDOWN USUARIO (NAVBAR) ===== */
+.dropdown-usuario {
+    position: relative;
+}
+
+.btn-usuario {
+    background: none;
+    border: 1px solid #ffffff;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.menu-usuario {
+    position: absolute;
+    right: 0;
+    top: 42px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    min-width: 160px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 200;
+}
+
+.menu-usuario a {
+    display: block;
+    padding: 10px 16px;
+    color: #212529;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.menu-usuario a:hover {
+    background-color: #f2f2f2;
+}
+
+/* ===== SUBMENÚ SIDEBAR ===== */
+.submenu a {
+    padding-left: 36px;
+    font-size: 14px;
+    color: #495057;
 }
