@@ -8,6 +8,12 @@ function validarPassword(password) {
     return password.length >= 8;
 }
 
+function validarCURP(curp) {
+    const curpNormalizada = curp.toUpperCase().trim();
+    const regexCURP = /^[A-Z][AEIOUX][A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](AS|BC|BS|CC|CS|CH|CL|CM|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QO|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[^AEIOU]{3}[0-9A-Z][0-9]$/;
+    return regexCURP.test(curpNormalizada);
+}
+
 function capitalizarNombre(nombre) {
     return nombre.trim().split(' ').map(function (palabra) {
         return palabra.charAt(0).toUpperCase() + palabra.slice(1).toLowerCase();
