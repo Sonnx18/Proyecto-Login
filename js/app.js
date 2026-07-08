@@ -1,5 +1,6 @@
 var usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
 var alumnos = JSON.parse(localStorage.getItem('alumnos') || '[]');
+var alumnoTemporal = null;
 
 if (usuarios.length === 0) {
     usuarios.push({ nombre: 'Admin Sistema', correo: 'micorreo@dominio.com', telefono: '555-123-4567' });
@@ -39,6 +40,7 @@ function toggleSubmenuUsuarios() {
 }
 
 function cerrarModal() {
+    alumnoTemporal = null;
     document.getElementById('modalEdad').classList.remove('activo');
     document.getElementById('formRegistro').reset();
     document.querySelectorAll('#formRegistro .form-control').forEach(function (c) {
@@ -46,10 +48,20 @@ function cerrarModal() {
     });
 }
 
+function confirmarAlumno() {
+    if (!alumnoTemporal) return;
+    alumnos.push(alumnoTemporal);
+    alumnoTemporal = null;
+    localStorage.setItem('alumnos', JSON.stringify(alumnos));
+    renderizarAlumnos();
+    cerrarModal();
+    mostrarToast('Alumno registrado correctamente.');
+}
+
 function mostrarToast(mensaje, tipo) {
     var contenedor = document.getElementById('toastContenedor');
     var toast = document.createElement('div');
-    toast.className = 'toast' + (tipo === 'error' ? ' toast-error' : '');
+    toast.className = 'notif' + (tipo === 'error' ? ' notif-error' : '');
     toast.textContent = mensaje;
     contenedor.appendChild(toast);
     setTimeout(function () { toast.classList.add('visible'); }, 10);
@@ -164,7 +176,7 @@ function eliminarTodosUsuarios() {
     mostrarToast('Todos los usuarios eliminados.', 'error');
 }
 
-function registrarAlumno(event) {
+function validarAlumno(event) {
     event.preventDefault();
 
     var nombre = document.getElementById('alumnoNombre');
@@ -220,21 +232,21 @@ function registrarAlumno(event) {
         edad--;
     }
 
-    document.getElementById('edadCalculada').textContent = edad;
-    document.getElementById('estadoEdad').textContent = edad >= 18 ? 'Mayor de edad' : 'Menor de edad';
-    document.getElementById('modalEdad').classList.add('activo');
-
-    alumnos.push({
+    alumnoTemporal = {
         nombre: nombre.value,
         curp: curp.value.toUpperCase().trim(),
         numControl: numControl.value.trim(),
         fecha: fecha.value,
         edad: edad
-    });
-    localStorage.setItem('alumnos', JSON.stringify(alumnos));
+    };
 
-    renderizarAlumnos();
-    mostrarToast('Alumno registrado correctamente.');
+    document.getElementById('modalNombre').textContent = alumnoTemporal.nombre;
+    document.getElementById('modalCurp').textContent = alumnoTemporal.curp;
+    document.getElementById('modalNumControl').textContent = alumnoTemporal.numControl;
+    document.getElementById('modalFecha').textContent = alumnoTemporal.fecha;
+    document.getElementById('edadCalculada').textContent = edad;
+    document.getElementById('estadoEdad').textContent = edad >= 18 ? 'Mayor de edad' : 'Menor de edad';
+    document.getElementById('modalEdad').classList.add('activo');
 
     return false;
 }
