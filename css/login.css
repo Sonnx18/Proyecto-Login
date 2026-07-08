@@ -175,7 +175,7 @@ body {
     display: flex;
 }
 
-.modal {
+.cuadro-modal {
     background: #ffffff;
     padding: 30px;
     border-radius: 8px;
@@ -196,8 +196,8 @@ body {
     font-size: 16px;
 }
 
-/* ===== TOAST ===== */
-.toast-container {
+/* ===== NOTIF (toast propio, sin conflicto con Bootstrap) ===== */
+.notif-container {
     position: fixed;
     top: 70px;
     right: 20px;
@@ -207,7 +207,7 @@ body {
     gap: 8px;
 }
 
-.toast {
+.notif {
     background: #198754;
     color: #ffffff;
     padding: 12px 20px;
@@ -219,11 +219,11 @@ body {
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.toast.toast-error {
+.notif.notif-error {
     background: #dc3545;
 }
 
-.toast.visible {
+.notif.visible {
     opacity: 1;
     transform: translateX(0);
 }
