@@ -39,6 +39,7 @@ function manejarLoginForm(event) {
         return false;
     }
 
-    window.location.href = 'index.html';
+    sessionStorage.setItem('usuarioActual', correo.value.trim());
+    window.location.href = 'inicio.html';
     return false;
 }

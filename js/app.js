@@ -1,15 +1,29 @@
+var usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+var alumnos = JSON.parse(localStorage.getItem('alumnos') || '[]');
+
+if (usuarios.length === 0) {
+    usuarios.push({ nombre: 'Admin Sistema', correo: 'micorreo@dominio.com', telefono: '555-123-4567' });
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+}
+
+window.addEventListener('load', function () {
+    var usuarioActual = sessionStorage.getItem('usuarioActual') || 'Usuario';
+    document.getElementById('nombreNavbar').textContent = usuarioActual;
+    renderizarUsuarios();
+    renderizarAlumnos();
+});
+
 function toggleSidebar() {
-    var sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('sidebar-cerrado');
+    document.getElementById('sidebar').classList.toggle('sidebar-cerrado');
 }
 
 function toggleDropdownUsuario() {
-    var dropdown = document.getElementById('dropdownUsuario');
-    dropdown.classList.toggle('oculto');
+    document.getElementById('dropdownUsuario').classList.toggle('oculto');
 }
 
 function cerrarSesion() {
-    window.location.href = 'login.html';
+    sessionStorage.removeItem('usuarioActual');
+    window.location.href = 'index.html';
 }
 
 function mostrarSeccion(id) {
@@ -21,13 +35,28 @@ function mostrarSeccion(id) {
 }
 
 function toggleSubmenuUsuarios() {
-    var submenu = document.getElementById('submenuUsuarios');
-    submenu.classList.toggle('oculto');
+    document.getElementById('submenuUsuarios').classList.toggle('oculto');
 }
 
 function cerrarModal() {
     document.getElementById('modalEdad').classList.remove('activo');
     document.getElementById('formRegistro').reset();
+    document.querySelectorAll('#formRegistro .form-control').forEach(function (c) {
+        c.classList.remove('valido', 'invalido');
+    });
+}
+
+function mostrarToast(mensaje, tipo) {
+    var contenedor = document.getElementById('toastContenedor');
+    var toast = document.createElement('div');
+    toast.className = 'toast' + (tipo === 'error' ? ' toast-error' : '');
+    toast.textContent = mensaje;
+    contenedor.appendChild(toast);
+    setTimeout(function () { toast.classList.add('visible'); }, 10);
+    setTimeout(function () {
+        toast.classList.remove('visible');
+        setTimeout(function () { toast.remove(); }, 300);
+    }, 3000);
 }
 
 function registrarUsuario(event) {
@@ -36,9 +65,11 @@ function registrarUsuario(event) {
     var nombre = document.getElementById('capturaNombre');
     var correo = document.getElementById('capturaCorreo');
     var password = document.getElementById('capturaPassword');
+    var telefono = document.getElementById('capturaTelefono');
     var errorNombre = document.getElementById('errorCapturaNombre');
     var errorCorreo = document.getElementById('errorCapturaCorreo');
     var errorPassword = document.getElementById('errorCapturaPassword');
+    var errorTelefono = document.getElementById('errorCapturaTelefono');
 
     var valido = true;
 
@@ -70,24 +101,78 @@ function registrarUsuario(event) {
         limpiarError(password, errorPassword);
     }
 
+    var telefonoFormateado = '';
+    if (telefono.value.trim() !== '') {
+        telefonoFormateado = formatearTelefono(telefono.value);
+        if (telefonoFormateado === '') {
+            mostrarError(telefono, errorTelefono, 'Ingresa un número de 10 dígitos.');
+            valido = false;
+        } else {
+            telefono.value = telefonoFormateado;
+            limpiarError(telefono, errorTelefono);
+        }
+    } else {
+        limpiarError(telefono, errorTelefono);
+    }
+
     if (!valido) return false;
 
-    document.getElementById('mensajeCaptura').textContent = 'Usuario registrado correctamente.';
+    usuarios.push({ nombre: nombre.value, correo: correo.value.trim(), telefono: telefonoFormateado });
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+    renderizarUsuarios();
+    mostrarToast('Usuario registrado correctamente.');
+
     document.getElementById('formCaptura').reset();
-    [nombre, correo, password].forEach(function (input) {
-        input.classList.remove('valido');
+    [nombre, correo, password, telefono].forEach(function (input) {
+        input.classList.remove('valido', 'invalido');
     });
 
     return false;
+}
+
+function renderizarUsuarios() {
+    var lista = document.getElementById('listaUsuarios');
+    if (!lista) return;
+
+    if (usuarios.length === 0) {
+        lista.innerHTML = '<p class="text-muted">No hay usuarios registrados.</p>';
+        return;
+    }
+
+    var html = '<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody>';
+    usuarios.forEach(function (u, i) {
+        html += '<tr><td>' + u.nombre + '</td><td>' + u.correo + '</td><td>' + (u.telefono || '—') + '</td>';
+        html += '<td><button class="btn btn-sm btn-danger" onclick="eliminarUsuario(' + i + ')">Eliminar</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<button class="btn btn-danger btn-sm" onclick="eliminarTodosUsuarios()">Eliminar todo</button>';
+    lista.innerHTML = html;
+}
+
+function eliminarUsuario(indice) {
+    usuarios.splice(indice, 1);
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    renderizarUsuarios();
+    mostrarToast('Usuario eliminado.', 'error');
+}
+
+function eliminarTodosUsuarios() {
+    usuarios = [];
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    renderizarUsuarios();
+    mostrarToast('Todos los usuarios eliminados.', 'error');
 }
 
 function registrarAlumno(event) {
     event.preventDefault();
 
     var nombre = document.getElementById('alumnoNombre');
+    var curp = document.getElementById('curp');
     var numControl = document.getElementById('alumnoNumControl');
     var fecha = document.getElementById('alumnoFecha');
     var errorNombre = document.getElementById('errorAlumnoNombre');
+    var errorCurp = document.getElementById('errorCurp');
     var errorNumControl = document.getElementById('errorAlumnoNumControl');
     var errorFecha = document.getElementById('errorAlumnoFecha');
 
@@ -99,6 +184,16 @@ function registrarAlumno(event) {
     } else {
         nombre.value = capitalizarNombre(nombre.value);
         limpiarError(nombre, errorNombre);
+    }
+
+    if (curp.value.trim() === '') {
+        mostrarError(curp, errorCurp, 'La CURP es obligatoria.');
+        valido = false;
+    } else if (!validarCURP(curp.value)) {
+        mostrarError(curp, errorCurp, 'CURP no válida. Verifica el formato.');
+        valido = false;
+    } else {
+        limpiarError(curp, errorCurp);
     }
 
     if (numControl.value.trim().length !== 6 || isNaN(numControl.value.trim())) {
@@ -129,5 +224,50 @@ function registrarAlumno(event) {
     document.getElementById('estadoEdad').textContent = edad >= 18 ? 'Mayor de edad' : 'Menor de edad';
     document.getElementById('modalEdad').classList.add('activo');
 
+    alumnos.push({
+        nombre: nombre.value,
+        curp: curp.value.toUpperCase().trim(),
+        numControl: numControl.value.trim(),
+        fecha: fecha.value,
+        edad: edad
+    });
+    localStorage.setItem('alumnos', JSON.stringify(alumnos));
+
+    renderizarAlumnos();
+    mostrarToast('Alumno registrado correctamente.');
+
     return false;
+}
+
+function renderizarAlumnos() {
+    var lista = document.getElementById('listaAlumnos');
+    if (!lista) return;
+
+    if (alumnos.length === 0) {
+        lista.innerHTML = '<p class="text-muted">No hay alumnos registrados.</p>';
+        return;
+    }
+
+    var html = '<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Nombre</th><th>CURP</th><th>N° Control</th><th>Fecha Nac.</th><th>Edad</th><th>Acción</th></tr></thead><tbody>';
+    alumnos.forEach(function (a, i) {
+        html += '<tr><td>' + a.nombre + '</td><td>' + a.curp + '</td><td>' + a.numControl + '</td><td>' + a.fecha + '</td><td>' + a.edad + '</td>';
+        html += '<td><button class="btn btn-sm btn-danger" onclick="eliminarAlumno(' + i + ')">Eliminar</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<button class="btn btn-danger btn-sm mt-2" onclick="eliminarTodosAlumnos()">Eliminar todo</button>';
+    lista.innerHTML = html;
+}
+
+function eliminarAlumno(indice) {
+    alumnos.splice(indice, 1);
+    localStorage.setItem('alumnos', JSON.stringify(alumnos));
+    renderizarAlumnos();
+    mostrarToast('Alumno eliminado.', 'error');
+}
+
+function eliminarTodosAlumnos() {
+    alumnos = [];
+    localStorage.setItem('alumnos', JSON.stringify(alumnos));
+    renderizarAlumnos();
+    mostrarToast('Todos los alumnos eliminados.', 'error');
 }

@@ -65,6 +65,10 @@ body {
     border-color: #dc3545 !important;
 }
 
+.valido {
+    border-color: #198754 !important;
+}
+
 .mensaje-exito {
     color: #198754;
     font-size: 14px;
@@ -125,6 +129,7 @@ body {
     padding: 16px 0;
     display: flex;
     flex-direction: column;
+    transition: transform 0.3s ease;
 }
 
 .sidebar a {
@@ -138,7 +143,7 @@ body {
 }
 
 .sidebar-cerrado {
-    display: none;
+    transform: translateX(-220px);
 }
 
 /* ===== CONTENIDO PRINCIPAL ===== */
@@ -189,4 +194,82 @@ body {
 .estado {
     margin-bottom: 20px;
     font-size: 16px;
+}
+
+/* ===== TOAST ===== */
+.toast-container {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: #198754;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 220px;
+    opacity: 0;
+    transform: translateX(120px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast.toast-error {
+    background: #dc3545;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ===== DROPDOWN USUARIO (NAVBAR) ===== */
+.dropdown-usuario {
+    position: relative;
+}
+
+.btn-usuario {
+    background: none;
+    border: 1px solid #ffffff;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.menu-usuario {
+    position: absolute;
+    right: 0;
+    top: 42px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    min-width: 160px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 200;
+}
+
+.menu-usuario a {
+    display: block;
+    padding: 10px 16px;
+    color: #212529;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.menu-usuario a:hover {
+    background-color: #f2f2f2;
+}
+
+/* ===== SUBMENÚ SIDEBAR ===== */
+.submenu a {
+    padding-left: 36px;
+    font-size: 14px;
+    color: #495057;
 }
