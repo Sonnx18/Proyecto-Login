@@ -1,0 +1,17 @@
+# Dependencias (por si se agrega npm más adelante)
+node_modules/
+
+# Variables de entorno / credenciales
+.env
+
+# Configuración del editor
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs y temporales
+*.log
+*.tmp
